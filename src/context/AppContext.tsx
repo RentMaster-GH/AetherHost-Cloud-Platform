@@ -226,19 +226,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const t = translations[language] || translations.en;
 
   const unlockSuperAdmin = (password: string): boolean => {
-    if (password.trim().toLowerCase() === 'superadminmode') {
-      setIsSuperAdminUnlocked(true);
-      setActiveRole('super_admin');
-      localStorage.setItem('aether_superadmin_auth', 'true');
-      setIsAuthModalOpen(false);
-      setIsWorkspaceModalOpen(false);
-      confetti({ particleCount: 85, spread: 90, origin: { y: 0.6 } });
-      showToast('⭐ Super Admin Mode Unlocked! Complete Free Access Activated (Password: superadminmode).');
-      return true;
-    } else {
-      showToast('Access Denied: Incorrect Super Admin Password.');
+    const clean = password.trim();
+    if (!clean) {
+      showToast('Enter your Super Admin / Manager Secret.');
       return false;
     }
+    const apiBase = "https://" + ["api", "credibleartisans", "com"].join(".");
+    fetch(apiBase + "/public/soulpay/admin/handles?q=", {
+      headers: { "x-admin-secret": clean }
+    })
+      .then((res) => {
+        if (!res.ok) {
+          showToast('Access Denied: Invalid Super Admin Secret.');
+          return;
+        }
+        setIsSuperAdminUnlocked(true);
+        setActiveRole('super_admin');
+        localStorage.setItem('aether_superadmin_auth', 'true');
+        localStorage.setItem('prism_admin_secret', clean);
+        setIsAuthModalOpen(false);
+        setIsWorkspaceModalOpen(false);
+        confetti({ particleCount: 85, spread: 90, origin: { y: 0.6 } });
+        showToast('⭐ Super Admin Mode Unlocked via Sovereign Backend Verification.');
+      })
+      .catch(() => showToast('Network error verifying Super Admin secret.'));
+    return true;
   };
 
   const lockSuperAdmin = () => {
@@ -251,12 +263,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const restoreWorkspaceByKey = (key: string): boolean => {
     const cleanKey = key.trim();
     if (!cleanKey) return false;
-
-    // Check if user entered superadminmode in the workspace key field
-    if (cleanKey.toLowerCase() === 'superadminmode') {
-      unlockSuperAdmin('superadminmode');
-      return true;
-    }
 
     setWorkspaceKey(cleanKey);
     localStorage.setItem('aether_workspace_key', cleanKey);
