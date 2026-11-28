@@ -3,7 +3,8 @@ import { useApp } from '../../context/AppContext';
 import { KeyRound, Eye, EyeOff, Plus, Trash2, Lock, ShieldCheck, Copy } from 'lucide-react';
 
 export const EnvVarsManager: React.FC = () => {
-  const { envVars, addEnvVar, deleteEnvVar, showToast, isSuperAdminUnlocked, setIsAuthModalOpen } = useApp();
+  const { envVars, addEnvVar, deleteEnvVar, showToast, isSuperAdminUnlocked, unlockSuperAdmin, setIsWorkspaceModalOpen } = useApp();
+  const [adminPassInput, setAdminPassInput] = useState('');
 
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -32,7 +33,7 @@ export const EnvVarsManager: React.FC = () => {
     setNewValue('');
   };
 
-if (!isSuperAdminUnlocked) {
+  if (!isSuperAdminUnlocked) {
     return (
       <div className="rounded-2xl bg-slate-900/90 border border-amber-500/40 p-8 text-center space-y-4 max-w-xl mx-auto my-8">
         <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300">
@@ -40,15 +41,38 @@ if (!isSuperAdminUnlocked) {
         </div>
         <h2 className="text-lg font-extrabold text-white">Environment Variables Locked</h2>
         <p className="text-xs text-slate-300 leading-relaxed">
-          Production secrets, API keys, and webhook tokens are restricted to authenticated Super Admins. Public visitors cannot view, reveal, or modify environment variables.
+          Production secrets, API keys, and webhook tokens are restricted to authenticated Super Admins. Enter your Super Admin / Manager Secret below to unlock.
         </p>
-        <button
-          type="button"
-          onClick={() => setIsAuthModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (adminPassInput.trim()) unlockSuperAdmin(adminPassInput.trim());
+          }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-md mx-auto"
         >
-          🔓 Unlock Super Admin Access
-        </button>
+          <input
+            type="password"
+            value={adminPassInput}
+            onChange={(e) => setAdminPassInput(e.target.value)}
+            placeholder="Enter Super Admin / Manager Secret..."
+            className="w-full sm:flex-1 h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+          />
+          <button
+            type="submit"
+            className="w-full sm:w-auto h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
+          >
+            🔓 Unlock Super Admin Access
+          </button>
+        </form>
+        <div>
+          <button
+            type="button"
+            onClick={() => setIsWorkspaceModalOpen(true)}
+            className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+          >
+            Or open Workspace &amp; Super Admin Modal ↗
+          </button>
+        </div>
       </div>
     );
   }
