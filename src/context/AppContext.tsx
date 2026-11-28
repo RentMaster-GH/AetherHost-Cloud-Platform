@@ -447,7 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               code: toCode(r.region || "Ghana"),
               requests: Number(r.requests || 0),
               percentage: Number(r.sharePct || 0),
-              latencyMs: 14
+              latencyMs: Number(r.avgLatencyMs || 12)
             }))
           );
         }
