@@ -1336,13 +1336,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Vercel Capabilities: Environment Variables, Edge Functions, Storage
   const [envVars, setEnvVars] = useState<EnvVariable[]>([
-    { id: 'env_1', key: 'DATABASE_URL', value: 'postgres://aether_usr:p_948fha0@ep-frost-38.us-east-2.postgres.aetherhost.net/prod_db?sslmode=require', targets: ['production'], isSecret: true, updatedAt: '3 days ago' },
-    { id: 'env_2', key: 'PAYSTACK_PUBLIC_KEY', value: 'pk_live_1ce038da68ee109f5e603f5b816613d9cf261be5', targets: ['production', 'preview', 'development'], isSecret: false, updatedAt: 'Just now' },
-    { id: 'env_3', key: 'PAYSTACK_SECRET_KEY', value: 'sk_live_389ab41029dfea89102cba394812a', targets: ['production'], isSecret: true, updatedAt: 'Just now' },
-    { id: 'env_4', key: 'PAYSTACK_CALLBACK_URL', value: 'https://www.africanremotejob.com', targets: ['production', 'preview'], isSecret: false, updatedAt: 'Just now' },
-    { id: 'env_5', key: 'PAYSTACK_WEBHOOK_URL', value: 'https://www.africanremotejob.com/api/webhook', targets: ['production'], isSecret: false, updatedAt: 'Just now' },
-    { id: 'env_6', key: 'NEXT_PUBLIC_API_URL', value: 'https://acme-store.com/api', targets: ['production', 'preview', 'development'], isSecret: false, updatedAt: '2 weeks ago' },
-    { id: 'env_7', key: 'REDIS_KV_REST_API_TOKEN', value: 'AetherKV_token_9f8120ab8f7739', targets: ['production', 'preview'], isSecret: true, updatedAt: 'Yesterday' }
+    { id: 'env_1', key: 'NEXT_PUBLIC_API_URL', value: 'https://credibleartisans.com', targets: ['production', 'preview', 'development'], isSecret: false, updatedAt: 'Active' }
   ]);
 
   // Paystack Live Configuration & Transactions
