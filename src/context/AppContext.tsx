@@ -1450,8 +1450,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Cross-device persistence: Automatically save workspace changes under the user's Unique Identifier
   useEffect(() => {
     if (!workspaceKey) return;
-    try {
-      const bundle = {
+    const bundle = {
         projects,
         activeProjectId: activeProject?.id,
         builderPage,
@@ -1459,6 +1458,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         backups,
         envVars
       };
+    try {
       localStorage.setItem('aether_ws_data_' + workspaceKey, JSON.stringify(bundle));
     } catch (e) {
       // quota fallback
