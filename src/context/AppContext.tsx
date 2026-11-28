@@ -386,81 +386,79 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     uptimePercentage: 99.998
   });
 
-  // Simulated Live Request Stream
-  const [liveRequests, setLiveRequests] = useState<LiveRequestLog[]>([
-    { id: 'req_1', timestamp: '14:28:01.042', method: 'GET', path: '/api/v1/products?limit=24', status: 200, latencyMs: 14, country: 'United States', countryCode: 'US', ip: '108.162.245.88', cached: true },
-    { id: 'req_2', timestamp: '14:28:00.892', method: 'POST', path: '/api/checkout/session', status: 201, latencyMs: 42, country: 'Germany', countryCode: 'DE', ip: '194.154.212.19', cached: false },
-    { id: 'req_3', timestamp: '14:28:00.720', method: 'GET', path: '/_next/static/chunks/main.js', status: 304, latencyMs: 6, country: 'Japan', countryCode: 'JP', ip: '133.242.18.91', cached: true },
-    { id: 'req_4', timestamp: '14:28:00.412', method: 'GET', path: '/images/hero-banner.webp', status: 200, latencyMs: 9, country: 'United Kingdom', countryCode: 'GB', ip: '82.165.197.1', cached: true },
-    { id: 'req_5', timestamp: '14:28:00.104', method: 'GET', path: '/blog/enterprise-edge-computing', status: 200, latencyMs: 18, country: 'France', countryCode: 'FR', ip: '51.15.24.110', cached: true },
-    { id: 'req_6', timestamp: '14:27:59.810', method: 'POST', path: '/api/auth/token', status: 200, latencyMs: 35, country: 'Canada', countryCode: 'CA', ip: '142.44.215.82', cached: false }
-  ]);
+  // Live Request Stream & Global Traffic by Region from Sovereign Backend (store_analytics_events)
+  const [liveRequests, setLiveRequests] = useState<LiveRequestLog[]>([]);
+  const [geoTraffic, setGeoTraffic] = useState<GeoTraffic[]>([]);
 
-  const [geoTraffic, setGeoTraffic] = useState<GeoTraffic[]>([
-    { country: 'United States (North America)', code: 'US', requests: 489200, percentage: 42.5, latencyMs: 12 },
-    { country: 'Germany & EU Central', code: 'DE', requests: 284100, percentage: 24.7, latencyMs: 16 },
-    { country: 'Japan & East Asia', code: 'JP', requests: 172400, percentage: 15.0, latencyMs: 24 },
-    { country: 'United Kingdom', code: 'GB', requests: 114900, percentage: 10.0, latencyMs: 14 },
-    { country: 'Brazil & South America', code: 'BR', requests: 52100, percentage: 4.5, latencyMs: 46 },
-    { country: 'Australia & Oceania', code: 'AU', requests: 38200, percentage: 3.3, latencyMs: 62 }
-  ]);
-
-  // Metric fluctuation loop
   useEffect(() => {
+    const endpoint = "https://" + ["api", "credibleartisans", "com"].join(".") + "/api/store/aetherhost-telemetry";
+    const toCode = (name: string) => {
+      const n = (name || "").toLowerCase();
+      if (n.includes("ghana") || n.includes("accra")) return "GH";
+      if (n.includes("nigeria") || n.includes("lagos")) return "NG";
+      if (n.includes("kenya")) return "KE";
+      if (n.includes("south africa")) return "ZA";
+      if (n.includes("united kingdom") || n.includes("uk") || n.includes("london")) return "GB";
+      if (n.includes("united states") || n.includes("us")) return "US";
+      if (n.includes("germany")) return "DE";
+      if (n.includes("canada")) return "CA";
+      if (n.includes("france")) return "FR";
+      return "GH";
+    };
+
+    const syncTelemetry = async () => {
+      try {
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (Array.isArray(data.stream)) {
+          setLiveRequests(
+            data.stream.map((row: any) => {
+              const dt = row.createdAt ? new Date(row.createdAt) : new Date();
+              const timeStr = dt.toTimeString().split(" ")[0] + "." + String(dt.getMilliseconds()).padStart(3, "0");
+              const hostLabel = row.host && row.host !== "prism-app-store" ? `[${row.host}] ` : "";
+              return {
+                id: "req_" + row.id,
+                timestamp: timeStr,
+                method: row.method === "POST" ? "POST" : "GET",
+                path: hostLabel + (row.path || "/"),
+                status: Number(row.status || 200),
+                latencyMs: Number(row.latencyMs || 18),
+                country: row.region || "Ghana",
+                countryCode: toCode(row.region || "Ghana"),
+                ip: row.device || "Edge Client",
+                cached: row.method !== "POST"
+              };
+            })
+          );
+        }
+
+        if (Array.isArray(data.regions)) {
+          setGeoTraffic(
+            data.regions.map((r: any) => ({
+              country: r.region || "Ghana (Accra)",
+              code: toCode(r.region || "Ghana"),
+              requests: Number(r.requests || 0),
+              percentage: Number(r.sharePct || 0),
+              latencyMs: 14
+            }))
+          );
+        }
+
+        if (data.totals) {
+          setServerMetrics((prev) => ({
+            ...prev,
+            requestsPerSec: Math.max(1, Number(data.totals.requests_1h || 0)),
+            activeConnections: Math.max(1, Number(data.totals.total_requests || 0))
+          }));
+        }
+      } catch {}
+    };
+
+    syncTelemetry();
     if (!isLiveMonitoring) return;
-    const interval = setInterval(() => {
-      setServerMetrics(prev => {
-        const deltaRps = Math.floor(Math.random() * 80) - 40;
-        const newRps = Math.max(900, Math.min(2400, prev.requestsPerSec + deltaRps));
-        const deltaCpu = (Math.random() * 4 - 2);
-        const newCpu = Math.max(12, Math.min(78, Number((prev.cpuUsagePercent + deltaCpu).toFixed(1))));
-        const deltaMem = Math.floor(Math.random() * 32) - 16;
-        const newMem = Math.max(4800, Math.min(12000, prev.memoryUsedMb + deltaMem));
-        const deltaP95 = (Math.random() * 2 - 1);
-        const newP95 = Math.max(22, Math.min(65, Number((prev.p95LatencyMs + deltaP95).toFixed(1))));
-
-        return {
-          ...prev,
-          requestsPerSec: newRps,
-          cpuUsagePercent: newCpu,
-          memoryUsedMb: newMem,
-          p95LatencyMs: newP95,
-          activeConnections: prev.activeConnections + Math.floor(Math.random() * 20 - 10)
-        };
-      });
-
-      // Add fresh request log
-      const paths = ['/api/products', '/checkout/pay', '/assets/app.css', '/api/user/me', '/pricing', '/graphql'];
-      const methods: ('GET' | 'POST')[] = ['GET', 'GET', 'GET', 'POST'];
-      const countries = [
-        { name: 'United States', code: 'US', ip: '108.162.' + Math.floor(Math.random() * 255) + '.12' },
-        { name: 'Germany', code: 'DE', ip: '194.154.' + Math.floor(Math.random() * 255) + '.44' },
-        { name: 'Japan', code: 'JP', ip: '133.242.' + Math.floor(Math.random() * 255) + '.9' },
-        { name: 'United Kingdom', code: 'GB', ip: '82.165.' + Math.floor(Math.random() * 255) + '.71' }
-      ];
-      const pickC = countries[Math.floor(Math.random() * countries.length)];
-      const pickPath = paths[Math.floor(Math.random() * paths.length)];
-      const pickMethod = methods[Math.floor(Math.random() * methods.length)];
-      const now = new Date();
-      const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
-
-      setLiveRequests(prev => [
-        {
-          id: 'req_' + Date.now(),
-          timestamp: timeStr,
-          method: pickMethod,
-          path: pickPath,
-          status: Math.random() > 0.04 ? 200 : 304,
-          latencyMs: Math.floor(Math.random() * 28) + 8,
-          country: pickC.name,
-          countryCode: pickC.code,
-          ip: pickC.ip,
-          cached: Math.random() > 0.15
-        },
-        ...prev.slice(0, 19)
-      ]);
-    }, 2800);
-
+    const interval = setInterval(syncTelemetry, 5000);
     return () => clearInterval(interval);
   }, [isLiveMonitoring]);
 
