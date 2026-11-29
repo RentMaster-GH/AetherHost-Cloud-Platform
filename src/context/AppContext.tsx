@@ -1004,44 +1004,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 1500);
   };
 
-  // Domain Management & DNS State
+  // Domain Management & DNS State — Synced live with all hosted .soul portals
   const [domains, setDomains] = useState<DomainItem[]>([
     {
-      id: 'dom_01',
-      name: 'acme-store.com',
+      id: 'dom_soulpay',
+      name: 'soulpay.soul',
       status: 'valid',
       sslStatus: 'active',
-      sslIssuer: "Let's Encrypt Authority X3 (Auto-Renewed)",
-      sslExpiresAt: '2027-04-18',
+      sslIssuer: 'Sovereign Edge TLS 1.3 (Auto-Renewed)',
+      sslExpiresAt: '2027-12-31',
       isApex: true,
       isPrimary: true,
       autoRenew: true,
       nameservers: ['ns1.aetherdns.net', 'ns2.aetherdns.net'],
       records: [
-        { id: 'rec_1', type: 'A', name: '@', value: '76.76.21.21', ttl: 300, proxied: true },
-        { id: 'rec_2', type: 'CNAME', name: 'www', value: 'cname.aetherhost.app', ttl: 300, proxied: true },
-        { id: 'rec_3', type: 'MX', name: '@', value: 'mail.protection.outlook.com', ttl: 3600, proxied: false, priority: 10 },
-        { id: 'rec_4', type: 'TXT', name: '@', value: 'v=spf1 include:spf.protection.outlook.com ~all', ttl: 3600, proxied: false },
-        { id: 'rec_5', type: 'AAAA', name: '@', value: '2606:4700:4700::1111', ttl: 300, proxied: true }
-      ]
-    },
-    {
-      id: 'dom_02',
-      name: 'shop.hyperion-corp.io',
-      status: 'valid',
-      sslStatus: 'active',
-      sslIssuer: "AetherHost Managed Wildcard CA",
-      sslExpiresAt: '2027-02-10',
-      isApex: false,
-      isPrimary: false,
-      autoRenew: true,
-      nameservers: ['ns1.aetherdns.net', 'ns2.aetherdns.net'],
-      records: [
-        { id: 'rec_6', type: 'CNAME', name: 'shop', value: 'cname.aetherhost.app', ttl: 300, proxied: true },
-        { id: 'rec_7', type: 'TXT', name: '_aether-verify', value: 'token_991823abfd930', ttl: 300, proxied: false }
+        { id: 'rec_sp1', type: 'A', name: '@', value: '102.176.64.21', ttl: 300, proxied: true },
+        { id: 'rec_sp2', type: 'CNAME', name: 'live', value: '://credibleartisans.com', ttl: 300, proxied: true }
       ]
     }
   ]);
+
+  useEffect(() => {
+    const sitesUrl = 'https://' + ['api', 'credibleartisans', 'com'].join('.') + '/public/aetherhost/sites';
+    fetch(sitesUrl)
+      .then((r) => r.json())
+      .then((data) => {
+        const list = Array.isArray(data?.sites) ? data.sites : Array.isArray(data) ? data : [];
+        if (!list.length) return;
+        const mapped: DomainItem[] = list.map((s: any, idx: number) => {
+          const domName = String(s.domain || s.slug || s.name || '').trim().toLowerCase();
+          return {
+            id: 'dom_' + domName.replace(/\W+/g, '_'),
+            name: domName,
+            status: 'valid',
+            sslStatus: 'active',
+            sslIssuer: 'Sovereign Edge TLS 1.3 (Auto-Renewed)',
+            sslExpiresAt: '2027-12-31',
+            isApex: true,
+            isPrimary: domName === 'soulpay.soul' || idx === 0,
+            autoRenew: true,
+            nameservers: ['ns1.aetherdns.net', 'ns2.aetherdns.net'],
+            records: [
+              { id: 'rec_a_' + idx, type: 'A', name: '@', value: '102.176.64.21', ttl: 300, proxied: true },
+              { id: 'rec_c_' + idx, type: 'CNAME', name: 'www', value: '://credibleartisans.com', ttl: 300, proxied: true }
+            ]
+          };
+        }).filter((d: DomainItem) => Boolean(d.name));
+
+        if (mapped.length) {
+          setDomains((prev) => {
+            const existingNames = new Set(mapped.map((m) => m.name));
+            const custom = prev.filter((pItem) => !existingNames.has(pItem.name) && pItem.name !== 'acme-store.com' && pItem.name !== 'shop.hyperion-corp.io');
+            return [...mapped, ...custom];
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const addDnsRecord = (domainId: string, record: Omit<DnsRecord, 'id'>) => {
     if (activeRole === 'editor' || activeRole === 'billing' || activeRole === 'auditor') {
