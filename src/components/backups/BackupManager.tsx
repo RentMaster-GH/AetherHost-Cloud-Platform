@@ -29,8 +29,12 @@ export const BackupManager: React.FC = () => {
     restoreProgress,
     showToast,
     addAuditLog,
-    activeRole
+    activeRole,
+    isSuperAdminUnlocked,
+    unlockSuperAdmin,
+    setIsWorkspaceModalOpen
   } = useApp();
+  const [adminPassInput, setAdminPassInput] = useState('');
 
   const [isSnapshotModalOpen, setIsSnapshotModalOpen] = useState(false);
   const [snapshotName, setSnapshotName] = useState('');
@@ -50,6 +54,50 @@ export const BackupManager: React.FC = () => {
       addAuditLog(`Backup Archive Downloaded (${snap.name})`, 'backup', snap.id);
     }, 1200);
   };
+
+  if (!isSuperAdminUnlocked) {
+    return (
+      <div className="rounded-2xl bg-slate-900/90 border border-amber-500/40 p-8 text-center space-y-4 max-w-xl mx-auto my-8">
+        <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300">
+          <Lock className="w-6 h-6" />
+        </div>
+        <h2 className="text-lg font-extrabold text-white">Verified Backups &amp; Rollback Locked</h2>
+        <p className="text-xs text-slate-300 leading-relaxed">
+          System snapshots, archive downloads, and disaster-recovery rollbacks are restricted to authenticated Super Admins. Public visitors cannot inspect backups or trigger rollbacks.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (adminPassInput.trim()) unlockSuperAdmin(adminPassInput.trim());
+          }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-md mx-auto"
+        >
+          <input
+            type="password"
+            value={adminPassInput}
+            onChange={(e) => setAdminPassInput(e.target.value)}
+            placeholder="Enter Super Admin / Manager Secret..."
+            className="w-full sm:flex-1 h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+          />
+          <button
+            type="submit"
+            className="w-full sm:w-auto h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
+          >
+            🔓 Unlock Super Admin Access
+          </button>
+        </form>
+        <div>
+          <button
+            type="button"
+            onClick={() => setIsWorkspaceModalOpen(true)}
+            className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+          >
+            Or open Workspace &amp; Super Admin Modal ↗
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

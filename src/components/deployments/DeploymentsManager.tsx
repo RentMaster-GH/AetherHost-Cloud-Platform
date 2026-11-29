@@ -33,6 +33,7 @@ export const DeploymentsManager: React.FC = () => {
     deployments,
     triggerDeployment,
     rollbackDeployment,
+    isSuperAdminUnlocked,
     selectedDeploymentForLogs,
     setSelectedDeploymentForLogs,
     activeProject,
@@ -219,7 +220,7 @@ export const DeploymentsManager: React.FC = () => {
                     {dep.status === 'building' ? <><RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" /><span className="text-amber-400">Building...</span></> : dep.status === 'failed' ? <><AlertCircle className="w-4 h-4 text-rose-400" /><span className="text-rose-400">Failed</span></> : <><CheckCircle2 className="w-4 h-4" /><span>Ready</span></>}
                   </span>
                   <button onClick={() => setSelectedDeploymentForLogs(dep)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 bg-slate-800 border border-slate-700"><Terminal className="w-3.5 h-3.5 text-cyan-400" /><span>Logs</span></button>
-                  {isProd && <button onClick={() => rollbackDeployment(dep.id)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800"><RotateCcw className="w-3.5 h-3.5" /><span>Rollback</span></button>}
+                  {isProd && isSuperAdminUnlocked && <button onClick={() => rollbackDeployment(dep.id)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800"><RotateCcw className="w-3.5 h-3.5" /><span>Rollback</span></button>}
                 </div>
               </div>
             </div>
