@@ -222,7 +222,7 @@ export const LiveSiteModal: React.FC = () => {
                                   : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                               }`}
                             >
-                              <span>Pay with SoulPay (SOUL) · {tier.title}</span>
+                              <span>{(String(tier.price || "").includes("0") && !String(tier.price || "").includes("20") && !String(tier.price || "").includes("180")) ? `Get Started Free · ${tier.title}` : `Pay with SoulPay (SOUL) · ${tier.title}`}</span>
                             </button>
                           </div>
                         ))}

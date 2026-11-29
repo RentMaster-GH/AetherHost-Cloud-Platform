@@ -395,9 +395,15 @@ export const WebsiteBuilder: React.FC = () => {
                                   <span className="text-[10px] text-slate-400 font-mono">{tier.period}</span>
                                 </div>
                                 <p className="text-[11px] text-slate-400 mb-3">{tier.description}</p>
-                                <button type="button" onClick={() => window.open('https://' + ['api','credibleartisans','com'].join('.') + '/public/aetherhost/live/soulpay.soul?plan=' + encodeURIComponent(tier.title || 'Plan') + '&price=' + encodeURIComponent(tier.price || '0'), '_blank')} className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/60 transition-colors cursor-pointer">
-                                  Pay with SoulPay (SOUL)
-                                </button>
+                                {String(tier.price || "").includes("0") && !String(tier.price || "").includes("20") && !String(tier.price || "").includes("180") ? (
+                                  <button type="button" onClick={() => showToast("Starter Edge ($0/mo forever) is free — start building immediately!")} className="w-full py-1.5 rounded-lg text-xs font-semibold bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-800/60 transition-colors cursor-pointer">
+                                    Get Started Free
+                                  </button>
+                                ) : (
+                                  <button type="button" onClick={() => window.open('https://' + ['api','credibleartisans','com'].join('.') + '/public/aetherhost/live/soulpay.soul?plan=' + encodeURIComponent(tier.title || 'Plan') + '&price=' + encodeURIComponent(tier.price || '0'), '_blank')} className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/60 transition-colors cursor-pointer">
+                                    Pay with SoulPay (SOUL)
+                                  </button>
+                                )}
                               </div>
                             ))}
                           </div>
