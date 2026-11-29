@@ -27,7 +27,9 @@ export const SecurityManager: React.FC = () => {
     isScanningSecurity,
     runDeepSecurityScan,
     showToast,
-    addAuditLog
+    addAuditLog,
+    isSuperAdminUnlocked,
+    setIsWorkspaceModalOpen
   } = useApp();
 
   const [ipList, setIpList] = useState<Array<{ id: string; ip: string; action: 'block' | 'allow'; note: string }>>([
@@ -41,6 +43,10 @@ export const SecurityManager: React.FC = () => {
 
   const handleAddIpRule = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSuperAdminUnlocked) {
+      showToast('🔒 Unlock Super Admin Access to add or modify IP firewall rules.');
+      return;
+    }
     if (!newIp.trim()) return;
 
     setIpList(prev => [
@@ -168,7 +174,7 @@ export const SecurityManager: React.FC = () => {
               </div>
 
               <button
-                onClick={() => toggleWafRule(rule.id)}
+                onClick={() => { if (!isSuperAdminUnlocked) { showToast('🔒 Unlock Super Admin Access to toggle WAF rules.'); return; } toggleWafRule(rule.id); }}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                   rule.enabled ? 'bg-amber-500' : 'bg-slate-800'
                 }`}
@@ -249,7 +255,7 @@ export const SecurityManager: React.FC = () => {
       {/* IP Access Control Rules (Allow / Deny list) */}
       <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h3 className="text-sm font-bold text-white">Custom IP Firewalls & Country Restrictions</h3>
+          <div className="flex items-center gap-2"><h3 className="text-sm font-bold text-white">Custom IP Firewalls & Country Restrictions</h3>{!isSuperAdminUnlocked && <button type="button" onClick={() => setIsWorkspaceModalOpen(true)} className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 cursor-pointer">🔒 Super Admin Only</button>}</div>
           <span className="text-xs text-slate-400 font-mono">BGP Anycast Enforcement</span>
         </div>
 
