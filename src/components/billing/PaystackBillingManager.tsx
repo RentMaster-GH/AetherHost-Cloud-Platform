@@ -1,3 +1,4 @@
+import { PrismCurrencySelector } from '../common/PrismCurrencySelector';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -245,13 +246,14 @@ export const PaystackBillingManager: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className="text-slate-400">Default Currency:</span>
+            <PrismCurrencySelector onChange={(c) => setSelectedCurrency(c as any)} />
             <select
               value={selectedCurrency}
               onChange={(e) => {
                 setSelectedCurrency(e.target.value as any);
                 updatePaystackConfig({ currency: e.target.value as any });
               }}
-              className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-emerald-300 font-mono font-bold focus:outline-none"
+              className="hidden"
             >
               <option value="USD">USD ($ - United States Dollar)</option>
               <option value="NGN">NGN (₦ - Nigerian Naira)</option>

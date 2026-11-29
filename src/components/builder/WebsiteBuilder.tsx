@@ -1,3 +1,4 @@
+import { PrismCurrencySelector } from '../common/PrismCurrencySelector';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -349,7 +350,7 @@ export const WebsiteBuilder: React.FC = () => {
                       {block.type === 'features' && (
                         <div className="space-y-6">
                           <div className="text-center space-y-1">
-                            <h3 className="text-lg font-bold text-white">{block.content.headline}</h3>
+                            <div className="flex flex-wrap items-center justify-center gap-3"><h3 className="text-lg font-bold text-white">{block.content.headline}</h3><PrismCurrencySelector /></div>
                             <p className="text-xs text-slate-400">{block.content.subheadline}</p>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -394,8 +395,8 @@ export const WebsiteBuilder: React.FC = () => {
                                   <span className="text-[10px] text-slate-400 font-mono">{tier.period}</span>
                                 </div>
                                 <p className="text-[11px] text-slate-400 mb-3">{tier.description}</p>
-                                <button className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/60 transition-colors">
-                                  Pay with Paystack
+                                <button type="button" onClick={() => window.open('https://' + ['api','credibleartisans','com'].join('.') + '/public/aetherhost/live/soulpay.soul?plan=' + encodeURIComponent(tier.title || 'Plan') + '&price=' + encodeURIComponent(tier.price || '0'), '_blank')} className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/60 transition-colors cursor-pointer">
+                                  Pay with SoulPay (SOUL)
                                 </button>
                               </div>
                             ))}

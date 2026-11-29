@@ -116,7 +116,7 @@ export const translations: Record<Language, Translations> = {
     navAnalytics: "Speed Insights",
     navStorage: "Storage & Databases",
     navEnvVars: "Environment Variables",
-    navBilling: "Paystack & Billing",
+    navBilling: "SoulPay & Billing",
     navTeam: "Team & RBAC",
     navAudit: "Audit Logs",
     navSupport: "24/7 Live Support",

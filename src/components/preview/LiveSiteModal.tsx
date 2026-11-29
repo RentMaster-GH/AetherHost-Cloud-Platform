@@ -1,3 +1,4 @@
+import { PrismCurrencySelector } from '../common/PrismCurrencySelector';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -158,7 +159,7 @@ export const LiveSiteModal: React.FC = () => {
                   {block.type === 'features' && (
                     <div className="space-y-8 py-6" id="features">
                       <div className="text-center space-y-2 max-w-2xl mx-auto">
-                        <h2 className="text-2xl font-bold text-white">{block.content.headline}</h2>
+                        <div className="flex flex-wrap items-center justify-center gap-3"><h2 className="text-2xl font-bold text-white">{block.content.headline}</h2><PrismCurrencySelector /></div>
                         <p className="text-xs sm:text-sm text-slate-400">{block.content.subheadline}</p>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -210,7 +211,7 @@ export const LiveSiteModal: React.FC = () => {
                                 const priceStr = tier.price || '';
                                 const numericAmount = priceStr.includes('20') ? 20 : priceStr.includes('180') ? 180 : 0;
                                 if (numericAmount > 0) {
-                                  initiatePaystackPayment(numericAmount, `${tier.title} Subscription`);
+                                  showToast(`Opening SoulPay Ecosystem Checkout for ${tier.title} (₵1.00 = 2.5 SOUL)...`); window.open('https://' + ['api','credibleartisans','com'].join('.') + '/public/aetherhost/live/soulpay.soul?plan=' + encodeURIComponent(tier.title || 'Plan') + '&amount=' + numericAmount, '_blank');
                                 } else {
                                   showToast('Starter plan active! No payment required.');
                                 }
@@ -221,7 +222,7 @@ export const LiveSiteModal: React.FC = () => {
                                   : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                               }`}
                             >
-                              <span>Pay with Paystack · {tier.title}</span>
+                              <span>Pay with SoulPay (SOUL) · {tier.title}</span>
                             </button>
                           </div>
                         ))}
