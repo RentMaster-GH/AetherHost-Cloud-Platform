@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { Zap, Clock, Cpu, AlertCircle, Play, CheckCircle2, Globe } from 'lucide-react';
 
 export const EdgeFunctionsManager: React.FC = () => {
-  const { edgeFunctions, showToast } = useApp();
+  const { edgeFunctions, showToast, isSuperAdminUnlocked } = useApp();
 
   return (
     <div className="space-y-6">
@@ -87,12 +87,18 @@ export const EdgeFunctionsManager: React.FC = () => {
                   </td>
                   <td className="py-3 text-slate-400 tabular-nums">{fn.memoryAllocatedMb} MB</td>
                   <td className="py-3 text-right">
-                    <button
-                      onClick={() => showToast(`Invoking test ping to ${fn.route}... Result: 200 OK (${fn.avgDurationMs}ms)`)}
-                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs transition-colors"
-                    >
-                      Test Ping
-                    </button>
+                    {isSuperAdminUnlocked ? (
+                      <button
+                        onClick={() => showToast(`Invoking test ping to ${fn.route}... Result: 200 OK (${fn.avgDurationMs}ms)`)}
+                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs transition-colors cursor-pointer"
+                      >
+                        Test Ping
+                      </button>
+                    ) : (
+                      <span className="px-2.5 py-1 bg-slate-900 text-slate-500 border border-slate-800 rounded text-[11px]">
+                        🔒 Super Admin Only
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
