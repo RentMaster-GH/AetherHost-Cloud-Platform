@@ -456,7 +456,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setServerMetrics((prev) => ({
             ...prev,
             requestsPerSec: Math.max(1, Number(data.totals.requests_1h || 0)),
-            activeConnections: Math.max(1, Number(data.totals.total_requests || 0))
+            activeConnections: Math.max(1, Number(data.totals.total_requests || 0)),
+            edgeCacheHitRatio: data.totals.cache_hit_ratio != null ? Number(data.totals.cache_hit_ratio) : prev.edgeCacheHitRatio,
+            uptimePercentage: data.totals.uptime_percentage != null ? Number(data.totals.uptime_percentage) : prev.uptimePercentage
           }));
         }
       } catch {}
