@@ -4,7 +4,7 @@ import { Database, HardDrive, KeyRound, Copy, Check, ExternalLink, Plus, Refresh
 import { StorageBucketItem } from '../../types';
 
 export const StorageManager: React.FC = () => {
-  const { storageBuckets, showToast, addAuditLog } = useApp();
+  const { storageBuckets, showToast, addAuditLog, isSuperAdminUnlocked } = useApp();
   const [selectedStorage, setSelectedStorage] = useState<StorageBucketItem>(storageBuckets[0]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -108,14 +108,22 @@ export const StorageManager: React.FC = () => {
           <div className="space-y-1.5">
             <label className="text-xs text-slate-400 font-medium">Connection URL / Secret String</label>
             <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs font-mono text-slate-200">
-              <span className="flex-1 truncate select-all">{selectedStorage.connectionUrl}</span>
-              <button
-                onClick={() => handleCopyConnection(selectedStorage.connectionUrl, selectedStorage.id)}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded flex items-center gap-1 transition-colors shrink-0"
-              >
-                {copiedId === selectedStorage.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedId === selectedStorage.id ? 'Copied' : 'Copy URI'}</span>
-              </button>
+              <span className="flex-1 truncate select-all text-slate-400">
+                {isSuperAdminUnlocked ? selectedStorage.connectionUrl : '•••••••••••••••••••••••••••••••••••••••• (Unlock Super Admin to reveal)'}
+              </span>
+              {isSuperAdminUnlocked ? (
+                <button
+                  onClick={() => handleCopyConnection(selectedStorage.connectionUrl, selectedStorage.id)}
+                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+                >
+                  {copiedId === selectedStorage.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedId === selectedStorage.id ? 'Copied' : 'Copy URI'}</span>
+                </button>
+              ) : (
+                <span className="px-2.5 py-1 bg-slate-900 text-slate-500 border border-slate-800 rounded text-[11px] shrink-0">
+                  🔒 Super Admin Only
+                </span>
+              )}
             </div>
           </div>
 
