@@ -43,6 +43,7 @@ export const OverviewDashboard: React.FC = () => {
   } = useApp();
 
   const [copiedId, setCopiedId] = React.useState(false);
+  const [showBuilderGuide, setShowBuilderGuide] = React.useState(true);
 
   const handleCopyId = () => {
     navigator.clipboard.writeText(workspaceKey);
@@ -61,6 +62,84 @@ export const OverviewDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Builder & Creator 3-Step Quick-Start Guide */}
+      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-cyan-950/30 to-slate-900 border border-cyan-500/40 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm sm:text-base font-extrabold text-cyan-300 flex items-center gap-2">
+              <span>🚀 Build &amp; Host Free on AetherHost Cloud</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">NO SIGNUP REQUIRED</span>
+            </h2>
+            <p className="text-xs text-slate-300 mt-0.5">
+              Design visually or upload HTML/JS apps, claim a <strong className="text-white">.soul</strong> domain, and resume anytime with your Workspace ID.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('builder')}
+              className="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+            >
+              🎨 Open Website Builder
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowBuilderGuide((v) => !v)}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+            >
+              {showBuilderGuide ? 'Hide Guide ▲' : 'Show Guide ▼'}
+            </button>
+          </div>
+        </div>
+
+        {showBuilderGuide && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">Step 1 • Save Workspace ID</div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                No email or password needed. Copy your unique ID (<code className="text-cyan-300">{workspaceKey.slice(0, 14)}...</code>) to resume on any device.
+              </p>
+              <button
+                type="button"
+                onClick={handleCopyId}
+                className="text-[11px] font-bold text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedId ? 'Workspace ID Copied!' : 'Copy My Workspace ID'}</span>
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Step 2 • Build or Upload App</div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Use the drag-and-drop <strong>Website Builder</strong> or deploy static HTML/JS bundles with instant global HTTPS &amp; Brotli compression.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('deployments')}
+                className="text-[11px] font-bold text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>Go to Deployments →</span>
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Step 3 • Claim .soul Domain</div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Search available <strong>.soul</strong> or custom domains and publish directly to the Prism App Store ecosystem.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('domains')}
+                className="text-[11px] font-bold text-emerald-300 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>Explore Domains &amp; DNS →</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Top Banner / Cluster Status Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
         <div>
