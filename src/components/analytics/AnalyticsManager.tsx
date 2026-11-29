@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const AnalyticsManager: React.FC = () => {
-  const { t, showToast, addAuditLog } = useApp();
+  const { t, showToast, addAuditLog, isSuperAdminUnlocked } = useApp();
 
   const [brotliEnabled, setBrotliEnabled] = useState(true);
   const [imageOptimization, setImageOptimization] = useState(true);
@@ -96,7 +96,7 @@ export const AnalyticsManager: React.FC = () => {
         <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-bold text-white">Edge Performance Pipeline Settings</h3>
+            <h3 className="text-sm font-bold text-white">Edge Performance Pipeline Settings</h3>{!isSuperAdminUnlocked && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40">🔒 Read-Only</span>}
           </div>
           <span className="text-xs text-slate-400 font-mono">Brotli 11 & HTTP/3 Active</span>
         </div>
@@ -110,7 +110,7 @@ export const AnalyticsManager: React.FC = () => {
               </p>
             </div>
             <input
-              type="checkbox"
+              type="checkbox" disabled={!isSuperAdminUnlocked}
               checked={brotliEnabled}
               onChange={(e) => setBrotliEnabled(e.target.checked)}
               className="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500"
@@ -125,7 +125,7 @@ export const AnalyticsManager: React.FC = () => {
               </p>
             </div>
             <input
-              type="checkbox"
+              type="checkbox" disabled={!isSuperAdminUnlocked}
               checked={imageOptimization}
               onChange={(e) => setImageOptimization(e.target.checked)}
               className="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500"
@@ -140,7 +140,7 @@ export const AnalyticsManager: React.FC = () => {
               </p>
             </div>
             <input
-              type="checkbox"
+              type="checkbox" disabled={!isSuperAdminUnlocked}
               checked={http3Enabled}
               onChange={(e) => setHttp3Enabled(e.target.checked)}
               className="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500"
@@ -155,7 +155,7 @@ export const AnalyticsManager: React.FC = () => {
               </p>
             </div>
             <input
-              type="checkbox"
+              type="checkbox" disabled={!isSuperAdminUnlocked}
               checked={minification}
               onChange={(e) => setMinification(e.target.checked)}
               className="mt-1 rounded bg-slate-900 border-slate-700 text-cyan-500"
@@ -167,6 +167,7 @@ export const AnalyticsManager: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="text-slate-400">Default Static Edge Cache TTL:</span>
             <select
+              disabled={!isSuperAdminUnlocked}
               value={cacheTtl}
               onChange={(e) => setCacheTtl(e.target.value)}
               className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-white font-mono"
@@ -177,12 +178,18 @@ export const AnalyticsManager: React.FC = () => {
             </select>
           </div>
 
-          <button
-            onClick={() => showToast('Speed audit run: Overall Score is 98/100!')}
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold"
-          >
-            Run Lighthouse Audit
-          </button>
+          {isSuperAdminUnlocked ? (
+            <button
+              onClick={() => showToast('Speed audit run: Overall Score is 98/100!')}
+              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+            >
+              Run Lighthouse Audit
+            </button>
+          ) : (
+            <span className="px-3 py-1.5 bg-slate-900 text-slate-500 border border-slate-800 rounded-lg text-xs">
+              🔒 Super Admin Only
+            </span>
+          )}
         </div>
       </div>
     </div>
