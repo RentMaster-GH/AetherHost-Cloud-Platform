@@ -1,3 +1,4 @@
+import { SovereignCloneGuard } from './components/common/SovereignCloneGuard';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -100,6 +101,7 @@ const MainContent: React.FC = () => {
 export default function App() {
   return (
     <AppProvider>
+      <SovereignCloneGuard />
       <MainContent />
     </AppProvider>
   );
